@@ -2,7 +2,7 @@
 
 **Goal:** Move every Java-app call that AEM's header and footer make onto Next.js and the retail BFF (`bff-retail-desktop`), keeping the URLs AEM's JavaScript already calls, so the header works fully with no Java app and no AEM change.
 
-**Spec:** `POC-REPORT.md` (Step 6 and "What a production version would need"). Code: `/Users/cherylcarpenter/CODE-tr-repo/retail-aem-next-poc`.
+**Spec:** `DEPRECATED/POC-REPORT.md` (Step 6 and "What a production version would need"). Code: `/Users/cherylcarpenter/CODE-tr-repo/retail-aem-next-poc`.
 
 **Tech Stack:** Next.js 16.0.1 App Router route handlers, TypeScript. BFF: `tirerack/bff-retail-desktop` (Java 21, Spring), behind `gateway-retail-desktop`.
 
@@ -93,7 +93,7 @@ Each task is one commit with named paths and a `feat(poc): …` message.
 7. **Search opens (contract 4, part).** `src/app/includes/Components/querySuggestions.jsp/route.ts` returns the 10 product categories (fixed in `KeywordSearch.java` today). Done when the search icon opens the search bar at 1280 px and 375 px and the box lists suggestions.
 8. **Make-models (contract 5).** Check whether `vehicles/makes` and `vehicles/models` can build the flat "Make Model" list in a few cached calls. If yes, add the route; if not, record it as a phase 2 BFF request.
 9. **Gaps answer politely.** Contract 3 returns count `0`; contracts 6 and 7 return `[]`. This removes the console `SyntaxError`s and keeps AEM's JavaScript on its normal path.
-10. **Write-up.** Results section in `POC-REPORT.md`, screenshots in `poc-evidence/`, `README.md` updated.
+10. **Write-up.** Results section in `DEPRECATED/POC-REPORT.md`, screenshots in `poc-evidence/`, `README.md` updated.
 
 ## Phase 2: needs BFF work (backend team)
 

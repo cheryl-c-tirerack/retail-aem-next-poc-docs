@@ -1,6 +1,6 @@
 # Retail AEM + Next.js POC Report
 
-Plan: `POC-PLAN.md`. Status: **complete, 2026-11-11.** Run against the stage dispatcher (`http://dispatcher.stage.tirerack.net`) on VPN. Evidence screenshots are in `../retail-aem-next-poc/poc-evidence/`.
+Plan: `DEPRECATED/POC-PLAN.md`. Status: **complete, 2026-11-11.** Run against the stage dispatcher (`http://dispatcher.stage.tirerack.net`) on VPN. Evidence screenshots are in `../../retail-aem-next-poc/poc-evidence/`.
 
 ## Answer
 
@@ -18,12 +18,12 @@ Plan: `POC-PLAN.md`. Status: **complete, 2026-11-11.** Run against the stage dis
 | --- | --- | --- |
 | Next.js fetches all four fragments server-side from the stage dispatcher | Yes | Steps 1 to 5 logs |
 | SEO blurb and a size-specific title in the server HTML of `/tires/[size]` | Yes | Step 2 |
-| Header and footer match production at 375 px and 1280 px | Yes, except the fixed header covers about 55 px of content and the Live Chat badge is a broken image | `../retail-aem-next-poc/poc-evidence/step5-*` |
+| Header and footer match production at 375 px and 1280 px | Yes, except the fixed header covers about 55 px of content and the Live Chat badge is a broken image | `../../retail-aem-next-poc/poc-evidence/step5-*` |
 | Header menus and search open and close, by mouse and keyboard, `aria-expanded` matching production | Menus and account panel open by mouse. Search does not open (needs the Java app). Escape closes nothing and there is no `aria-expanded` or focus ring, but production is the same | Step 6 |
 | Every header call to the Java app listed with purpose and status | Yes, 5 kinds of call, all 404 from localhost | Step 6 |
 | AEM fetched at most once a minute per fragment, on a production build | Yes | Step 7 |
 | No browser request to a host outside the CSP list during load and interactions | Yes. Google Fonts (allowed) only; ResellerRatings and `http://` LivePerson images were blocked | Steps 4c and 6 |
-| Style leaks between AEM's CSS and the host page listed | Yes | `../retail-aem-next-poc/poc-evidence/step4c-style-probe-diffs.txt` |
+| Style leaks between AEM's CSS and the host page listed | Yes | `../../retail-aem-next-poc/poc-evidence/step4c-style-probe-diffs.txt` |
 
 ## What a production version would need
 
@@ -71,7 +71,7 @@ The expected header fragment is about 78 KB; the SEO blurb about 1 KB.
 
 ### What this tells us
 
-- The same URLs return the real fragments in a browser (checked 2026-11-11, see `AEM-FINDINGS.md`), so the block is Akamai bot protection, not AEM.
+- The same URLs return the real fragments in a browser (checked 2026-11-11, see `REFERENCE/AEM-FINDINGS.md`), so the block is Akamai bot protection, not AEM.
 - A named User-Agent does not get through, including the one wholesale-next sends. That User-Agent is not an allowlist entry for these paths.
 - Spoofing a browser to get past the check was not tried, on purpose. The right fix is an allow rule or an internal host.
 
@@ -81,7 +81,7 @@ The expected header fragment is about 78 KB; the SEO blurb about 1 KB.
 
 ### Retry against the internal dispatchers (on VPN, same day)
 
-Hosts from `retail_desktop` `TRUtil.getCQHostName()` (see `AEM-FINDINGS.md`). Plain `curl`, no custom User-Agent.
+Hosts from `retail_desktop` `TRUtil.getCQHostName()` (see `REFERENCE/AEM-FINDINGS.md`). Plain `curl`, no custom User-Agent.
 
 | Host | Fragment | Status | Bytes | Time |
 | --- | --- | --- | --- | --- |
@@ -125,11 +125,11 @@ The POC now needs VPN, which changes the plan's "no VPN" goal and the `AEM_HOST`
 
 - **Deviation from the plan:** the plan named `next/script` `beforeInteractive`. Plain `<script>` elements in the server HTML were used instead, which the plan allowed as the alternative: the browser runs them in document order, exactly like the JSP. Console stamps confirm the order: stubs → `webApplicationBaseURL` → clientlibs-external → clientlibs-responsive → trust carousel → phone scripts.
 - **CSP blocked:** `http://seals.resellerratings.com/seal.php` (a vendor seal in the footer, not in the earlier inventory) and `http://www.tirerack.com/images/liveperson/*` and `/images/css_elements/livechat/*` (plain `http://` image URLs inside the fragments). Only Google Fonts left localhost.
-- **Style leaks (`/style-probe`):** AEM's CSS restyles every plain host element: Lato font and `rgb(60,56,55)` text everywhere, `h1` uppercase and weight 900, list bullets and padding removed, button border and background removed, input padding and border changed, `body` margin 0. A CSS-module class keeps its own properties but inherits AEM's font. Full list: `../retail-aem-next-poc/poc-evidence/step4c-style-probe-diffs.txt`; screenshots on and off.
+- **Style leaks (`/style-probe`):** AEM's CSS restyles every plain host element: Lato font and `rgb(60,56,55)` text everywhere, `h1` uppercase and weight 900, list bullets and padding removed, button border and background removed, input padding and border changed, `body` margin 0. A CSS-module class keeps its own properties but inherits AEM's font. Full list: `../../retail-aem-next-poc/poc-evidence/step4c-style-probe-diffs.txt`; screenshots on and off.
 
 ## Step 5 — Header (2026-11-11)
 
-**Done.** The header matches production at 1280 px and 375 px (`../retail-aem-next-poc/poc-evidence/step5-*`). Differences:
+**Done.** The header matches production at 1280 px and 375 px (`../../retail-aem-next-poc/poc-evidence/step5-*`). Differences:
 
 - **Fixed header covers content.** `#newHeader` is `position: fixed`, 174 px tall. On production, AEM's page grid adds `aem-GridColumn` classes so the header wrapper reserves 174 px; the bare fragment's wrapper is 119 px, so the page content starts about 55 px under the header. A host must reserve the header height.
 - Live Chat badge shows a broken image (LivePerson dropped; its image URLs are `http://` and blocked by CSP).
@@ -189,7 +189,7 @@ AEM is fetched at most once a minute per fragment, matching the Java tags. `Cach
 
 ## Java migration, Phase 1 (2026-11-11)
 
-Next.js now answers the URLs AEM's header JavaScript calls, so the header works with no Java app. Plan: `JAVA-CONTRACT-PLAN.md`. Evidence in `../retail-aem-next-poc/poc-evidence/phase1-*`.
+Next.js now answers the URLs AEM's header JavaScript calls, so the header works with no Java app. Plan: `PLANNED/JAVA-CONTRACT-PLAN.md`. Evidence in `../../retail-aem-next-poc/poc-evidence/phase1-*`.
 
 ### What the probes found
 

@@ -1,10 +1,10 @@
 # Retail AEM + Next.js POC Plan
 
-Written 2026-11-11 and revised the same day after plan review (`plan-reviews/POC-PLAN-plan-review.md`). The living copy of this plan is a Claude doc: https://claude.ai/artifact/MoGNABzhZd2cTXrrhyqE25. This file is a snapshot for use in this folder. Background and evidence are in `AEM-FINDINGS.md` beside it.
+Written 2026-11-11 and revised the same day after plan review (`REVIEWS/POC-PLAN-plan-review.md`). This file is the only copy of the plan; the Claude doc it was mirrored to was deleted 2026-12-02. Background and evidence are in `REFERENCE/AEM-FINDINGS.md` beside it.
 
 ## Goal and scope
 
-The POC shows whether an empty Next.js app on `localhost:3000` can render Retail's AEM content the same way the Java app does today: by fetching finished HTML fragments from AEM and placing them in the page. It needs no AEM change. It needs VPN, because Akamai blocks server-side fetches from the public site (Step 0, `POC-REPORT.md`).
+The POC shows whether an empty Next.js app on `localhost:3000` can render Retail's AEM content the same way the Java app does today: by fetching finished HTML fragments from AEM and placing them in the page. It needs no AEM change. It needs VPN, because Akamai blocks server-side fetches from the public site (Step 0, `DEPRECATED/POC-REPORT.md`).
 
 It answers three questions:
 
@@ -92,13 +92,13 @@ The stack is Next.js with the App Router and TypeScript, with no other dependenc
 | Create | `src/app/tires/[size]/page.tsx` | SEO blurb route with `generateMetadata` |
 | Create | `src/app/tires/[size]/not-found.tsx` | Page for a malformed size |
 | Create | `src/app/style-probe/page.tsx` | Plain host elements (h1 to h3, p, a, button, input, ul, table, a CSS-module div) to show what AEM's CSS restyles |
-| Create | `POC-REPORT.md` | Step 8 write-up |
+| Create | `DEPRECATED/POC-REPORT.md` | Step 8 write-up |
 | Modify | `src/app/globals.css` | Emptied, so `create-next-app` adds no resets of its own |
-| Untouched | `POC-PLAN.md`, `AEM-FINDINGS.md` | Reference docs, in the sibling folder `retail-aem-next-poc-docs` |
+| Untouched | `DEPRECATED/POC-PLAN.md`, `REFERENCE/AEM-FINDINGS.md` | Reference docs, in the sibling folder `retail-aem-next-poc-docs` |
 
 ## Tags to keep
 
-Decision (Cheryl, November 11, 2026): the POC keeps only the tags below and drops everything else. This replaces the earlier remove list. Anything AEM adds later is dropped by default, and the CSP header blocks anything a kept bundle loads at runtime. The full inventory, including what is dropped and why, is in `AEM-FINDINGS.md`.
+Decision (Cheryl, November 11, 2026): the POC keeps only the tags below and drops everything else. This replaces the earlier remove list. Anything AEM adds later is dropped by default, and the CSP header blocks anything a kept bundle loads at runtime. The full inventory, including what is dropped and why, is in `REFERENCE/AEM-FINDINGS.md`.
 
 | Tag | Fragment | Identify by | Load as |
 | --- | --- | --- | --- |
@@ -122,7 +122,7 @@ The order puts the cheapest test of the biggest unknown first. Each step can sto
 
 | Step | What to do | Done when |
 | --- | --- | --- |
-| 0. Server fetch check | From a terminal, `curl` the SEO blurb and header URLs on `www.tirerack.com` three times: with a plain user agent, a Tomcat-style one (`TireRack-Tomcat-<server>`, as the Java app sends), and the one `wholesale-next/src/app/actions/aemSdk.ts` sends. Record which pass | At least one user agent returns 200 with fragment HTML for both. If all are blocked, first ask whoever set up the wholesale user agent whether it is an Akamai allowlist entry, then raise open question 1 **Done 2026-11-11:** public host blocked for every user agent; stage and prod dispatchers pass on VPN (`POC-REPORT.md`) |
+| 0. Server fetch check | From a terminal, `curl` the SEO blurb and header URLs on `www.tirerack.com` three times: with a plain user agent, a Tomcat-style one (`TireRack-Tomcat-<server>`, as the Java app sends), and the one `wholesale-next/src/app/actions/aemSdk.ts` sends. Record which pass | At least one user agent returns 200 with fragment HTML for both. If all are blocked, first ask whoever set up the wholesale user agent whether it is an Akamai allowlist entry, then raise open question 1 **Done 2026-11-11:** public host blocked for every user agent; stage and prod dispatchers pass on VPN (`DEPRECATED/POC-REPORT.md`) |
 | 1. Scaffold | `create-next-app` refuses a folder that already has files, so scaffold into a temporary sibling folder (`npx create-next-app@latest ../aem-poc-tmp --ts --app --src-dir --eslint --no-tailwind --import-alias "@/*"`), then move its contents into this folder. `git init`, add `.env.local` to `.gitignore`, add `AEM_HOST`, write `getAemFragment` | The app runs on `localhost:3000` and the helper logs a fragment's length, status and time |
 | 2. SEO blurb route | Build `/tires/[size]` with the shape check, `notFound()` and `generateMetadata` | `/tires/225-45-17` shows the "About 225/45R17 Tires" block in View Source, with the right title. `/tires/abc` returns 404 |
 | 3. Footer | Fetch and place the footer in the root layout, unstyled. Its inline scripts are inert text until step 4c | Footer markup appears on every route. With `AEM_HOST` unreachable, every route still renders with an empty slot |
@@ -132,7 +132,7 @@ The order puts the cheapest test of the biggest unknown first. Each step can sto
 | 5. Header | Fetch and place the header; load its kept scripts. Find its skip link and target id; give `<main>` that id; check there are no duplicate `<header>` or `<footer>` landmarks | Side-by-side screenshots of `www.tirerack.com` and `localhost:3000` (header and footer) are saved at 375 px and 1280 px, using Playwright MCP so they can be repeated, and they match; the desktop menu, the mobile hamburger, and search open and close; the skip link lands on `<main>`; console errors and hydration warnings are recorded |
 | 6. Header behaviour audit | Click through search, menus, cart icon, vehicle selector and sign-in. Repeat keyboard-only (Tab, Enter/Space, Escape). Keep the Network tab open with Preserve log and filter `-domain:localhost` | A list of every call the header makes to the Java app, with its status from localhost. Keyboard and `aria-expanded` differences from production are listed. No request went to a host outside the CSP list |
 | 7. Caching check | Run `next build && next start`, not `next dev`. Reload within 60 seconds, wait more than 60 seconds and reload, then reload again | The fetch log shows HIT, then one MISS after 60 seconds, then HIT with fresh content. `next build` reports `/` and `/tires/[size]` as static or ISR, not dynamic |
-| 8. Write-up | Record results against the success criteria in `POC-REPORT.md` | Report saved to the project |
+| 8. Write-up | Record results against the success criteria in `DEPRECATED/POC-REPORT.md` | Report saved to the project |
 
 Each code step (1 to 5) ends with one commit. Stage named paths only, never `git add .`, and use a conventional message such as `feat(poc): add getAemFragment server fetch helper`, with a one-line reason in the body.
 
@@ -178,7 +178,7 @@ The report states what worked, what broke and why, and what a production version
 | Date | Decision |
 | --- | --- |
 | November 11, 2026 | Remove all analytics tags from the fragments, plus other third-party tags that report to a vendor. |
-| November 11, 2026 | The POC lives in its own folder, `/Users/cherylcarpenter/CODE-tr-repo/retail-aem-next-poc`, beside the other repos. `POC-PLAN.md` and `AEM-FINDINGS.md` sit at its root. |
+| November 11, 2026 | The POC lives in its own folder, `/Users/cherylcarpenter/CODE-tr-repo/retail-aem-next-poc`, beside the other repos. `DEPRECATED/POC-PLAN.md` and `REFERENCE/AEM-FINDINGS.md` sit at its root. |
 | November 11, 2026 | Local AEM (`retail.localhost:8079`) is not used. The AEM host is the stage dispatcher, `http://dispatcher.stage.tirerack.net`, on VPN, because Akamai blocks server-side fetches from `https://www.tirerack.com`. |
 | November 11, 2026 | Use a keep list instead of a remove list, plus a CSP header as a safety net. The main concern is Adobe Launch, which is not in the fragments but could be loaded at runtime by a kept bundle. |
 | November 11, 2026 | No automated tests in the POC. Verification is the Done-when checks and success criteria. |

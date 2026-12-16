@@ -2,7 +2,7 @@
 
 Read from a local clone of `tirerack/retail_desktop`, branch `master` at `59f5812eb` (2026-11-06), on 2026-11-11. Code was read, not run. The AEM URLs were then probed on the public site from a browser on 2026-11-11 (results in "Live check" and "Tags inside the fragments" below).
 
-The POC built from these findings lives in `/Users/cherylcarpenter/CODE-tr-repo/retail-aem-next-poc`, with its plan in `POC-PLAN.md`.
+The POC built from these findings lives in `/Users/cherylcarpenter/CODE-tr-repo/retail-aem-next-poc`, with its plan in `DEPRECATED/POC-PLAN.md`.
 
 ## The mechanism: server-side HTML fragment includes
 
